@@ -142,13 +142,12 @@ defmodule MobMishka.Components.MishkaProgress do
       `.progress` case builds its own `ProgressView` and applies only padding
       and tint), so under `render={:progress}` both props are Android-only;
     * a **fixed-width** drawn bar sizes track and fill exactly on both axes;
-    * a **fill-width** drawn bar is Android-only. As of mob 0.9.32 the iOS
-      renderer honours `weight` as "fill the rest of the row" but ignores the
-      ratio (`IOS_TODO.md` item 13), so the fill and the remainder `Spacer` are
-      both just flexible and split the track evenly — the bar reads half full
-      at every fraction between 0% and 100%. Give the bar a `width` on iOS
-      until a mob release honours the ratio there (MOB-569, merged on mob
-      master, not yet released).
+    * a **fill-width** drawn bar needs mob 0.9.34 on iOS (MOB-569). On mob
+      0.9.32 to 0.9.33 the iOS renderer honours `weight` as "fill the rest of
+      the row" but ignores the ratio (`IOS_TODO.md` item 13), so the fill and
+      the remainder `Spacer` are both just flexible and split the track evenly
+      — the bar reads half full at every fraction between 0% and 100%. Give
+      the bar a `width` on iOS on those versions.
 
   The `<Spacer size={height} />` inside a fill-width drawn track is an iOS
   workaround that predates mob 0.9.32, the same one `mishka_separator` and

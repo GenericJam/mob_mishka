@@ -15,12 +15,12 @@ defmodule MobMishka.Components.MishkaMeter do
   primitive for both components in the same way, and means the same thing here.
 
   Drawing the fill by hand — a `Row` of two weighted boxes — used to be rejected
-  outright here, because the ratio between two weights is Compose's alone: as of
-  mob 0.9.32 the iOS renderer honours `weight` only as "fill the rest of the
-  axis", so two weighted boxes split the track evenly whatever the value, and a
-  hand-drawn gauge is proportional on Android but reads half full on iOS
-  (proportional weights on iOS are merged on mob master as MOB-569, not yet in
-  a release). That reasoning survives for the **default**, and only for the
+  outright here, because the ratio between two weights is Compose's alone: on
+  mob 0.9.32 to 0.9.33 the iOS renderer honours `weight` only as "fill the rest
+  of the axis", so two weighted boxes split the track evenly whatever the value,
+  and a hand-drawn gauge is proportional on Android but reads half full on iOS
+  (mob 0.9.34 divides by ratio on iOS, MOB-569). That reasoning survives for the
+  **default**, and only for the
   default.
   It missed that a gauge given an explicit `width` needs no `weight` at all —
   its fill is `width * ratio`, plain arithmetic — and that Material's own

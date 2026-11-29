@@ -76,7 +76,7 @@ defmodule MobMishka.Components.Anchored do
   Android does. Up to mob 0.9.33 iOS read the panel's size from its max-width
   cap, so the panel measured as the whole window, fitted on no side and was
   clamped to the top-left corner, where it stayed while the trigger scrolled
-  away. On mob master (next release, MOB-563) it measures the panel's content:
+  away. On mob 0.9.34 (MOB-563) it measures the panel's content:
   the panel sits `side_offset` from its anchor, flips when the requested side
   has no room, scrolls with the page, and is clamped by the window's own safe
   area, as on Android.

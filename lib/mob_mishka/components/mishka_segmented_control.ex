@@ -17,11 +17,11 @@ defmodule MobMishka.Components.MishkaSegmentedControl do
 
   ## Segments are content-sized, and the track hugs them
 
-  Equal-width segments need `weight`. Compose divides a Row by it; as of mob
-  0.9.32 the iOS renderer honours it only as "fill the rest", splitting weighted
-  siblings evenly and pinning each one's content to the leading edge of its
-  share (proportional weights on iOS are merged on mob master as MOB-569, not
-  yet in a release). That was not available when this port was written, so
+  Equal-width segments need `weight`. Compose divides a Row by it; on mob
+  0.9.32 to 0.9.33 the iOS renderer honours it only as "fill the rest",
+  splitting weighted siblings evenly and pinning each one's content to the
+  leading edge of its share (mob 0.9.34 divides by ratio on iOS, MOB-569).
+  That was not available when this port was written, so
   segments size to their labels by default — the same compromise the Tabs port
   makes, for the same reason.
 

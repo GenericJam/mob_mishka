@@ -45,7 +45,7 @@ defmodule MobMishka.Components.MishkaTooltip do
   On iOS the anchored node has existed since mob 0.8.3 (MOB-190), so the
   bubble floats over the page there too rather than displacing it.
   Up to mob 0.9.33 iOS measured the bubble as the whole window and clamped it
-  to the top-left corner; on mob master (next release, MOB-563) it sits
+  to the top-left corner; on mob 0.9.34 (MOB-563) it sits
   `side_offset` from its trigger as described above, as on Android.
 
   ## Leave it room
