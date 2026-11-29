@@ -48,16 +48,15 @@ defmodule MobMishka.Components.MishkaSkeleton do
   done with Row **weights**, not a measurement, because no geometry is reported
   back to `render/1` and nothing here can know how wide the parent is.
 
-  > #### `last_line` is Android-only {: .warning}
+  > #### `last_line` on iOS needs mob 0.9.34 {: .warning}
   >
-  > Compose divides a Row by layout `weight`; as of mob 0.9.32 the iOS renderer
+  > Compose divides a Row by layout `weight`; up to mob 0.9.33 the iOS renderer
   > honours `weight` only as "fill the rest" and ignores the ratio. On iOS the
   > bar and its trailing spacer are two equally-flexible siblings in an `HStack`,
   > so the last line lands at ~50% whatever `last_line` says. The full-width bars
   > agree on both platforms — a lone flexible child gets 100% either way — which
-  > is exactly why this was easy to miss. Proportional weights on iOS are
-  > merged on mob master as MOB-569; until a mob release carries it, this stays
-  > Android-only.
+  > is exactly why this was easy to miss. Proportional weights on iOS ship in
+  > mob 0.9.34 (MOB-569); on mob 0.9.33 and earlier this stays Android-only.
   >
   > A portable version would make the INSET rigid and the bar flexible
   > (`<Box weight={1.0}/>` then `<Box width={inset}/>`), but that turns

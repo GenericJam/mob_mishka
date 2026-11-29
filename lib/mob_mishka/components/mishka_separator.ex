@@ -87,7 +87,7 @@ defmodule MobMishka.Components.MishkaSeparator do
        Divider was the only horizontal rule that worked on iOS, because a
        `:box` rule needed the `Spacer` filler described below to have any
        height there. 0.9.32 sizes a height-only Box, so `:box` works on iOS
-       too, and on mob master (next release, MOB-568) iOS draws `<Divider>` as
+       too, and on mob 0.9.34 (MOB-568) iOS draws `<Divider>` as
        a filled rect `thickness` tall across the full width — the same
        geometry as a `:box` rule. On iOS the two choices now draw alike; the
        difference that remains is Android's, below.
@@ -118,7 +118,7 @@ defmodule MobMishka.Components.MishkaSeparator do
   excepted, and that one is Material's behaviour rather than a bug.
 
   **iOS** had two gaps in the `mob` dependency, `IOS_TODO.md` items 11 and 12.
-  Both are fixed on mob master (next release, MOB-568); on mob 0.9.33 and
+  Both are fixed in mob 0.9.34 (MOB-568); on mob 0.9.33 and
   earlier they still apply:
 
     * the **vertical** rule rendered 1pt wide and **0pt tall**, i.e. invisible
@@ -136,10 +136,9 @@ defmodule MobMishka.Components.MishkaSeparator do
       there. On an older mob, **`render={:box}`** is the workaround: a `Box`
       has no opinion about its container's axis.
 
-  One iOS gap is still open in a release (item 13): as of mob 0.9.33 iOS
-  honours `weight` as "fill the rest of the row" but ignores the ratio,
-  splitting weighted siblings evenly (proportional weights are merged on mob
-  master as MOB-569, not yet released). Both lines carry `weight: 1`, so an
+  A third iOS gap (item 13) is fixed in mob 0.9.34 (MOB-569): up to mob 0.9.33
+  iOS honours `weight` as "fill the rest of the row" but ignores the ratio,
+  splitting weighted siblings evenly. Both lines carry `weight: 1`, so an
   even split is the one wanted here, with either `render`.
   Reasoned from reading `MobRootView.swift` (`MobLayoutWeight`), not confirmed
   against a device from this repo.
