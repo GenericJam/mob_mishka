@@ -152,11 +152,11 @@ defmodule MobMishka.Components.MishkaStatBar do
         text_size={@size}
         text_color={@color}
         font_weight={@weight}
-        font_family={@family}
+        font={@family}
         max_lines={1}
       />
       """
-      |> drop_unset(:font_family, assigns.family),
+      |> drop_unset(:font, assigns.family),
       gap_node(setting(props, :leading_gap, 10))
     ]
   end
@@ -183,12 +183,12 @@ defmodule MobMishka.Components.MishkaStatBar do
         text={@value}
         text_size={@size}
         text_color={@color}
-        font_family={@family}
+        font={@family}
         font_weight={@weight}
         max_lines={1}
       />
       """
-      |> drop_unset(:font_family, family)
+      |> drop_unset(:font, family)
 
     # The flex lives on a Box, not on the Text: a `weight` prop on a Text is read
     # by the parent Row, and iOS has no layout weight at all, so a Text-weighted

@@ -46,7 +46,7 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
   | `body_color` | color token / ARGB int | `:muted` | Its ink. |
   | `line_gap` | number | `3` | Space between the three lines (`9` between the app row and the title under `:stacked`). |
   | `body_gap` | number | `5` | Under `:stacked` only: space between the title and the body. |
-  | `icon_gap` | number | `10` | Space between the mark and the text. |
+  | `icon_gap` | number | `10` | Space between the mark and the text; none when there is no `icon`. |
   | `body_max_lines` | integer | `3` | How many lines the body may take. |
   | `id` | string | unset | TestTag on the card. |
 
@@ -100,16 +100,13 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
   defp inline(props, line) do
     ~MOB"""
     <Row fill_width={true} align="top">
-      {icon_node(Map.get(props, :icon), props)}
-      <Spacer size={setting(props, :icon_gap, 10)} />
+      {mark(props, 10)}
       <Column weight={1.0}>
         {line_node(line, props)}
-        <Spacer size={setting(props, :line_gap, 3)} />
-        {text(Map.get(props, :title), setting(props, :title_size, 13),
-            setting(props, :title_color, :on_surface), Map.get(props, :title_weight), 1)}
-        <Spacer size={setting(props, :line_gap, 3)} />
-        {text(Map.get(props, :body), setting(props, :body_size, 12),
-            setting(props, :body_color, :muted), nil, setting(props, :body_max_lines, 3))}
+        {gap(setting(props, :line_gap, 3))}
+        {title(props)}
+        {gap(setting(props, :line_gap, 3))}
+        {body(props)}
       </Column>
     </Row>
     """
@@ -121,18 +118,55 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
     ~MOB"""
     <Column fill_width={true}>
       <Row fill_width={true} align="center">
-        {icon_node(Map.get(props, :icon), props)}
-        <Spacer size={setting(props, :icon_gap, 9)} />
+        {mark(props, 9)}
         {line_node(line, props)}
       </Row>
-      <Spacer size={setting(props, :line_gap, 9)} />
-      {text(Map.get(props, :title), setting(props, :title_size, 13),
-          setting(props, :title_color, :on_surface), Map.get(props, :title_weight), 1)}
-      <Spacer size={setting(props, :body_gap, 5)} />
-      {text(Map.get(props, :body), setting(props, :body_size, 12),
-          setting(props, :body_color, :muted), nil, setting(props, :body_max_lines, 3))}
+      {gap(setting(props, :line_gap, 9))}
+      {title(props)}
+      {gap(setting(props, :body_gap, 5))}
+      {body(props)}
     </Column>
     """
+  end
+
+  # The mark and the gap after it, or nothing at all: the gap separates the mark
+  # from the text, so with no mark there is nothing to separate.
+  defp mark(props, default_gap) do
+    case icon_node(Map.get(props, :icon), props) do
+      [] -> []
+      icon -> [icon, gap(setting(props, :icon_gap, default_gap))]
+    end
+  end
+
+  # A gap is a sized Spacer or nothing: a Spacer with no positive size is
+  # flexible on iOS and takes the free space, while Android draws it at zero.
+  defp gap(size) when is_number(size) and size > 0 do
+    assigns = %{size: size}
+    ~MOB"<Spacer size={@size} />"
+  end
+
+  defp gap(_size), do: []
+
+  defp title(props) do
+    text(
+      Map.get(props, :title),
+      setting(props, :title_size, 13),
+      setting(props, :title_color, :on_surface),
+      Map.get(props, :title_weight),
+      1,
+      nil
+    )
+  end
+
+  defp body(props) do
+    text(
+      Map.get(props, :body),
+      setting(props, :body_size, 12),
+      setting(props, :body_color, :muted),
+      nil,
+      setting(props, :body_max_lines, 3),
+      Map.get(props, :body_line_height)
+    )
   end
 
   @doc """
@@ -153,8 +187,9 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
 
   # The icon is a node as given; a string is drawn as text so a glyph reads
   # without an icon font, which is the same rule the Rating and Highlight ports
-  # follow.
-  defp icon_node(nil, _props), do: ~MOB"<Spacer size={0} />"
+  # follow. A missing piece is no node at all: a `<Spacer size={0} />` stand-in
+  # is a flexible Spacer on iOS and takes the row's free width.
+  defp icon_node(nil, _props), do: []
 
   defp icon_node(icon, props) when is_binary(icon) do
     assigns = %{
@@ -170,7 +205,7 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
 
   defp icon_node(nodes, _props), do: nodes
 
-  defp line_node(nil, _props), do: ~MOB"<Spacer size={0} />"
+  defp line_node(nil, _props), do: []
 
   defp line_node(line, props) do
     assigns = %{
@@ -181,14 +216,24 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
       tracking: Map.get(props, :app_letter_spacing)
     }
 
+    # mob's Text reads `font`, never `font_family`.
     ~MOB"""
-    <Text text={@line} text_size={@size} text_color={@color} font_family={@family} max_lines={1} />
+    <Text
+      text={@line}
+      text_size={@size}
+      text_color={@color}
+      font={@family}
+      letter_spacing={@tracking}
+      max_lines={1}
+    />
     """
+    |> drop_unset(:font, assigns.family)
+    |> drop_unset(:letter_spacing, assigns.tracking)
   end
 
-  defp text(nil, _size, _color, _weight, _lines), do: ~MOB"<Spacer size={0} />"
+  defp text(nil, _size, _color, _weight, _lines, _line_height), do: []
 
-  defp text(value, size, color, weight, lines, line_height \\ nil) do
+  defp text(value, size, color, weight, lines, line_height) do
     assigns = %{
       value: value,
       size: size,
@@ -208,7 +253,13 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
       max_lines={@lines}
     />
     """
+    |> drop_unset(:font_weight, weight)
+    |> drop_unset(:line_height, line_height)
   end
+
+  # A prop left unset is omitted rather than sent as nil.
+  defp drop_unset(node, _key, value) when not is_nil(value), do: node
+  defp drop_unset(node, key, _value), do: %{node | props: Map.delete(node.props, key)}
 
   defp setting(props, key, default), do: Map.get(props, key) || default
 

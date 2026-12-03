@@ -96,9 +96,10 @@ defmodule MobMishka.Components.MishkaBarChart do
   `color` beside them, because each row's fill is its own.
 
   The bands are drawn as bands, not blended: a fade is this with enough stops
-  to read as one. They stack from the start of the bar — leftwards in a
-  horizontal bar, upwards in a column — and the bar's `corner_radius` clips
-  them, so a pill bar of four bands is still a pill.
+  to read as one. The first colour sits at the start of the bar — the left of
+  a horizontal bar, the bottom of a column — and the bar's `corner_radius`
+  clips them, so a pill bar of four bands is still a pill. A band with a share
+  of zero or less is left out.
 
   ## What it does not do
 
@@ -154,6 +155,7 @@ defmodule MobMishka.Components.MishkaBarChart do
   """
 
   import Mob.Sigil
+  import Bitwise
 
   alias MobMishka.Components.Event
   alias MobMishka.Components.MishkaProgress
@@ -230,6 +232,8 @@ defmodule MobMishka.Components.MishkaBarChart do
       0xFF808080
   """
   @spec scale_color([{number(), term()}], number(), :steps | :fade) :: term()
+  def scale_color(stops, fraction, mode \\ :steps)
+
   def scale_color([_single] = stops, _fraction, _mode), do: elem(hd(stops), 1)
 
   def scale_color(stops, fraction, mode) do
@@ -262,8 +266,6 @@ defmodule MobMishka.Components.MishkaBarChart do
   end
 
   defp blend(from, to, t) when is_integer(from) and is_integer(to) do
-    import Bitwise
-
     mix = fn a, b -> round(a + (b - a) * t) end
 
     a = mix.(from >>> 24 &&& 0xFF, to >>> 24 &&& 0xFF)
@@ -388,11 +390,11 @@ defmodule MobMishka.Components.MishkaBarChart do
         text_size={@size}
         text_color={@color}
         font_weight={@weight}
-        font_family={@font}
+        font={@font}
         max_lines={1}
       />
       """
-      |> drop_unset(:font_family, assigns.font)
+      |> drop_unset(:font, assigns.font)
 
     width_box(text, assigns.width)
   end
@@ -430,12 +432,12 @@ defmodule MobMishka.Components.MishkaBarChart do
           text_size={@size}
           text_color={@color}
           font_weight={@weight}
-          font_family={@font}
+          font={@font}
           text_align="right"
           max_lines={1}
         />
         """
-        |> drop_unset(:font_family, assigns.font)
+        |> drop_unset(:font, assigns.font)
 
       [gap_node(setting(props, :value_gap, 8)), width_box(text, assigns.width)]
     else
@@ -513,12 +515,12 @@ defmodule MobMishka.Components.MishkaBarChart do
         text_size={@size}
         text_color={@color}
         font_weight={@weight}
-        font_family={@font}
+        font={@font}
         text_align="center"
         max_lines={1}
       />
       """
-      |> drop_unset(:font_family, assigns.font)
+      |> drop_unset(:font, assigns.font)
       |> then(&[&1, gap_node(setting(props, :value_gap, 3))])
     else
       []
@@ -578,21 +580,28 @@ defmodule MobMishka.Components.MishkaBarChart do
       font: Map.get(props, :label_font)
     }
 
-    ~MOB"""
-    <Column fill_width={true} align="center">
-      <Spacer size={6} />
+    text =
+      ~MOB"""
       <Text
         text={@label}
         text_size={@size}
         text_color={@color}
         font_weight={@weight}
-        font_family={@font}
+        font={@font}
         text_align="center"
         max_lines={1}
       />
+      """
+      |> drop_unset(:font, assigns.font)
+
+    assigns = %{text: text}
+
+    ~MOB"""
+    <Column fill_width={true} align="center">
+      <Spacer size={6} />
+      {@text}
     </Column>
     """
-    |> drop_unset(:font_family, assigns.font)
   end
 
   # ── Shared ──────────────────────────────────────────────────────────────────
@@ -643,12 +652,22 @@ defmodule MobMishka.Components.MishkaBarChart do
     """
   end
 
-  defp column_fill(filled, _color, bands, radius) do
-    bands = normalise_bands(bands)
-    heights = Enum.map(bands, fn {share, band} -> {round(filled * share), band} end)
+  defp column_fill(filled, color, bands, radius) do
+    case normalise_bands(bands) do
+      # No band with a share: the flat fill, as a horizontal bar falls back to.
+      [] -> column_fill(filled, color, nil, radius)
+      bands -> banded_fill(filled, bands, radius)
+    end
+  end
 
+  defp banded_fill(filled, bands, radius) do
+    # A Column lays out top-down, so the bands go in last-first to put the
+    # first colour on the baseline.
     cells =
-      Enum.map(heights, fn {height, band} ->
+      filled
+      |> band_heights(bands)
+      |> Enum.reverse()
+      |> Enum.map(fn {height, band} ->
         assigns = %{height: height, color: band}
 
         ~MOB(<Box fill_width={true} height={@height} background={@color} />)
@@ -663,12 +682,28 @@ defmodule MobMishka.Components.MishkaBarChart do
     """
   end
 
+  # Each band ends where the running share, rounded, puts it, so the heights
+  # always add up to exactly `filled`: rounding each band on its own can leave a
+  # point of track showing under the bands, or push them past the plot.
+  defp band_heights(filled, bands) do
+    {heights, _edge} =
+      Enum.map_reduce(bands, {0.0, 0}, fn {share, band}, {running, edge} ->
+        running = running + share
+        next = round(filled * running)
+        {{next - edge, band}, {running, next}}
+      end)
+
+    heights
+  end
+
   defp normalise_bands(bands) do
     pairs =
-      Enum.map(bands, fn
+      bands
+      |> Enum.map(fn
         {share, color} when is_number(share) -> {share, color}
         color -> {1, color}
       end)
+      |> Enum.filter(fn {share, _color} -> share > 0 end)
 
     total = pairs |> Enum.map(&elem(&1, 0)) |> Enum.sum()
     if total <= 0, do: [], else: Enum.map(pairs, fn {share, color} -> {share / total, color} end)
@@ -743,8 +778,8 @@ defmodule MobMishka.Components.MishkaBarChart do
   end
 
   # A prop left unset is omitted rather than sent as nil: a present-but-nil
-  # `font_family` makes the bridge resolve the fallback face, which draws the
-  # string at a different weight from the same string in a screen's own Text.
+  # `font` makes the bridge resolve the fallback face, which draws the string at
+  # a different weight from the same string in a screen's own Text.
   defp drop_unset(node, _key, value) when not is_nil(value), do: node
   defp drop_unset(node, key, _value), do: %{node | props: Map.delete(node.props, key)}
 

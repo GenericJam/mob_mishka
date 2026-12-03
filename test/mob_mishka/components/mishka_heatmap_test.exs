@@ -12,7 +12,6 @@ defmodule MobMishka.Components.MishkaHeatmapTest do
       grid = MishkaHeatmap.heatmap(cells: [@green, @grey, @green, @grey, @green], columns: 2)
 
       rows = rows(grid)
-      assert length(rows) == 3
       assert Enum.map(rows, &length(&1)) == [2, 2, 1]
     end
 
@@ -20,7 +19,7 @@ defmodule MobMishka.Components.MishkaHeatmapTest do
       grid = MishkaHeatmap.heatmap(cells: List.duplicate(@green, 7))
 
       assert [row] = rows(grid)
-      assert length(row) == 7
+      assert Enum.count(row) == 7
     end
 
     test "rows are separated by the declared row gap" do

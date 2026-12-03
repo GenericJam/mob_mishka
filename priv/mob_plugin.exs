@@ -32,6 +32,7 @@
     MishkaAngleSlider
     MishkaAutocomplete
     MishkaAvatar
+    MishkaBarChart
     MishkaBurger
     MishkaCalendar
     MishkaCard
@@ -55,6 +56,7 @@
     MishkaFieldset
     MishkaFloatingIndicator
     MishkaFloatingWindow
+    MishkaHeatmap
     MishkaHighlight
     MishkaHueSlider
     MishkaJsonInput
@@ -68,6 +70,7 @@
     MishkaMeter
     MishkaNavLink
     MishkaNavigationMenu
+    MishkaNotificationPreview
     MishkaNumberField
     MishkaNumberFormatter
     MishkaOtpField
@@ -91,6 +94,7 @@
     MishkaSlider
     MishkaSplitter
     MishkaSpoiler
+    MishkaStatBar
     MishkaSwitch
     MishkaTabs
     MishkaTagsInput
