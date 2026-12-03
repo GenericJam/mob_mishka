@@ -21,9 +21,10 @@ defmodule MobMishka.Components.MishkaTextInput do
   ## Multiline
 
   `multiline: true` makes the field a paragraph three rows tall and keeps Return
-  for a newline instead of submitting; `on_submit` does not fire. An explicit
-  `lines` sets the row count and wins over `multiline`; `lines: 1` is a
-  single-line field.
+  for a newline instead of submitting, so `on_submit` does not fire (on
+  Android a `return_key` puts an action key back, and that key submits). An
+  explicit `lines` sets the row count and wins over `multiline`; `lines: 1` is
+  a single-line field.
 
   ## Prop names
 
