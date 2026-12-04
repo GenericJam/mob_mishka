@@ -529,9 +529,24 @@ defmodule MobMishka.Components.MishkaNavLinkTest do
 
   describe "visually hidden" do
     test "renders nothing, because nothing it rendered could be announced" do
+<<<<<<< ours
       assert MishkaVisuallyHidden.visually_hidden(%{}, [
                %{type: :text, props: %{text: "screen reader only"}, children: []}
              ]) == []
+=======
+      node =
+        MishkaVisuallyHidden.visually_hidden(%{}, [
+          %{type: :text, props: %{text: "screen reader only"}, children: []}
+        ])
+
+      # A zero-size Box, not `<Spacer size={0} />`: the renderer gives a
+      # sizeless spacer `weight: 1`, so the "empty" node would take a Row's
+      # free width instead of drawing nothing.
+      assert node.type == :box
+      assert node.props.width == 0 and node.props.height == 0
+      assert node.props.fill_width == false
+      refute text(node) =~ "screen reader"
+>>>>>>> theirs
     end
 
     test "announce?/0 reports the platform truth so callers can branch" do

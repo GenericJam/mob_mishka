@@ -642,8 +642,10 @@ defmodule MobMishka.Components.MishkaBarChart do
   end
 
   # A column's bands stack from the baseline up, so the first colour is at the
-  # bottom. Each height is arithmetic on the declared plot height, which is what
-  # keeps it identical on both platforms.
+  # bottom: a Column lays out top-down, so the bands go in last-first. Each
+  # height is arithmetic on the declared plot height, which is what keeps it
+  # identical on both platforms. A list with no band that has a share falls back
+  # to the flat fill, as a horizontal bar does.
   defp column_fill(filled, color, nil, radius) do
     assigns = %{filled: filled, color: color, radius: radius}
 
@@ -654,15 +656,21 @@ defmodule MobMishka.Components.MishkaBarChart do
 
   defp column_fill(filled, color, bands, radius) do
     case normalise_bands(bands) do
+<<<<<<< ours
       # No band with a share: the flat fill, as a horizontal bar falls back to.
+=======
+>>>>>>> theirs
       [] -> column_fill(filled, color, nil, radius)
       bands -> banded_fill(filled, bands, radius)
     end
   end
 
   defp banded_fill(filled, bands, radius) do
+<<<<<<< ours
     # A Column lays out top-down, so the bands go in last-first to put the
     # first colour on the baseline.
+=======
+>>>>>>> theirs
     cells =
       filled
       |> band_heights(bands)

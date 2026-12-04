@@ -790,7 +790,11 @@ defmodule MobMishka.Components.MishkaTree do
   defp disclosure(node, expandable?, expanded?, props, off?) do
     cond do
       not flag?(props, :with_expand_icon, true) ->
+<<<<<<< ours
         []
+=======
+        ~MOB(<Box width={0} height={0} fill_width={false} />)
+>>>>>>> theirs
 
       not expandable? ->
         # A leaf still reserves the arrow's width, so labels line up.
@@ -893,7 +897,11 @@ defmodule MobMishka.Components.MishkaTree do
   defp icon(node) do
     case Map.get(node, :icon) do
       nil ->
+<<<<<<< ours
         []
+=======
+        ~MOB(<Box width={0} height={0} fill_width={false} />)
+>>>>>>> theirs
 
       glyph ->
         [
