@@ -55,8 +55,15 @@ defmodule MobMishka.Components.MishkaVisuallyHidden do
       iex> MobMishka.Components.MishkaVisuallyHidden.visually_hidden(%{}, [%{type: :text}])
       []
   """
+<<<<<<< ours
   @spec visually_hidden(map() | keyword(), [map()]) :: []
   def visually_hidden(_props \\ %{}, _children \\ []), do: []
+=======
+  @spec visually_hidden(map() | keyword(), [map()]) :: map()
+  def visually_hidden(_props \\ %{}, _children \\ []) do
+    ~MOB(<Box width={0} height={0} fill_width={false} />)
+  end
+>>>>>>> theirs
 
   @doc """
   Whether hidden content can actually reach a screen reader on this platform.

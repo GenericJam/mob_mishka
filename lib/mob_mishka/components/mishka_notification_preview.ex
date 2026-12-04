@@ -32,6 +32,8 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
   | `body` | string | `nil` | Its body, which may wrap. |
   | `layout` | `:inline` `:stacked` | `:inline` | The mark beside the text, or above it on its own line. |
   | `icon` | string, node, or list of nodes | `nil` | The app mark. |
+  | `icon_size` | number | `18` | A string mark's size. |
+  | `icon_color` | color token / ARGB int | unset | A string mark's ink. |
   | `background` | color token / ARGB int | unset | The card's fill. |
   | `corner_radius` | number | `0` | The card's corners. |
   | `padding` | number | `12` | Inside the card. |
@@ -41,12 +43,17 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
   | `app_letter_spacing` | number | unset | Tracking on the app line. |
   | `title_size` | number | `13` | The title's size. |
   | `title_color` | color token / ARGB int | `:on_surface` | Its ink. |
+  | `title_weight` | string | unset | The title's font weight. |
   | `body_size` | number | `12` | The body's size. |
   | `body_line_height` | number | unset | The body's line-height multiplier. |
   | `body_color` | color token / ARGB int | `:muted` | Its ink. |
   | `line_gap` | number | `3` | Space between the three lines (`9` between the app row and the title under `:stacked`). |
   | `body_gap` | number | `5` | Under `:stacked` only: space between the title and the body. |
+<<<<<<< ours
   | `icon_gap` | number | `10` | Space between the mark and the text; none when there is no `icon`. |
+=======
+  | `icon_gap` | number | `10` (`9` under `:stacked`) | Space between the mark and the text; none when there is no `icon`. |
+>>>>>>> theirs
   | `body_max_lines` | integer | `3` | How many lines the body may take. |
   | `id` | string | unset | TestTag on the card. |
 
@@ -205,6 +212,10 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
 
   defp icon_node(nodes, _props), do: nodes
 
+<<<<<<< ours
+=======
+  # mob's Text reads `font`, never `font_family`.
+>>>>>>> theirs
   defp line_node(nil, _props), do: []
 
   defp line_node(line, props) do

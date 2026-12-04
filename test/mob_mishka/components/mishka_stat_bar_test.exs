@@ -99,6 +99,33 @@ defmodule MobMishka.Components.MishkaStatBarTest do
                &(Map.has_key?(&1.props, :font) or Map.has_key?(&1.props, :font_family))
              )
     end
+<<<<<<< ours
+=======
+
+    test "a zero or negative gap leaves no flexible Spacer behind" do
+      for gap <- [0, 0.0, -4] do
+        spacers =
+          MishkaStatBar.stat_bar(
+            leading: "●",
+            leading_gap: gap,
+            label: "Storage",
+            label_flex: 1.0,
+            label_gap: gap,
+            value_text: "90%",
+            value: 1.0,
+            gap: gap
+          )
+          |> Mob.ScreenCase.flatten()
+          |> Enum.filter(&(&1.type == :spacer))
+
+        # A Spacer with neither a positive size nor a weight is flexible on iOS.
+        assert Enum.all?(spacers, fn %{props: props} ->
+                 Map.has_key?(props, :weight) or (is_number(props[:size]) and props[:size] > 0)
+               end),
+               "gap #{inspect(gap)} sent a flexible Spacer"
+      end
+    end
+>>>>>>> theirs
   end
 
   describe "the notification preview" do

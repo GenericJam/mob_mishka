@@ -98,7 +98,7 @@ defmodule MobMishka.Components.MishkaStatBar do
       <Row fill_width={true} align="center">
         {row}
       </Row>
-      <Spacer size={setting(props, :gap, 8)} />
+      {gap_node(setting(props, :gap, 8))}
       {bar}
     </Column>
     """
@@ -219,8 +219,9 @@ defmodule MobMishka.Components.MishkaStatBar do
 
   defp between_nodes(props, _flex), do: [gap_node(setting(props, :label_gap, 8))]
 
-  defp gap_node(0), do: []
-  defp gap_node(size) when is_number(size), do: [spacer(size)]
+  # A gap is a sized Spacer or nothing: a Spacer with no positive size is
+  # flexible on iOS and takes the free space, while Android draws it at zero.
+  defp gap_node(size) when is_number(size) and size > 0, do: [spacer(size)]
   defp gap_node(_size), do: []
 
   defp spacer(size) do

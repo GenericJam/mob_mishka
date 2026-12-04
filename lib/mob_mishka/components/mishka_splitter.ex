@@ -388,6 +388,14 @@ defmodule MobMishka.Components.MishkaSplitter do
     end
   end
 
+<<<<<<< ours
+=======
+  # A missing pane is a pane that still takes its share, so the weight is
+  # written out. `<Spacer size={0} />` gets `weight: 1` implicitly, which reads
+  # as an accident and is one renderer change from drawing nothing.
+  defp blank, do: ~MOB(<Spacer weight={1.0} />)
+
+>>>>>>> theirs
   defp disabled?(props), do: truthy?(Map.get(props, :disabled, false))
 
   defp put(node, _key, nil), do: node
