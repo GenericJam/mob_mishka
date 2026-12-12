@@ -32,6 +32,7 @@
     MishkaAngleSlider
     MishkaAutocomplete
     MishkaAvatar
+    MishkaBackPill
     MishkaBarChart
     MishkaBurger
     MishkaCalendar
@@ -59,8 +60,10 @@
     MishkaHeatmap
     MishkaHighlight
     MishkaHueSlider
+    MishkaIcon
     MishkaJsonInput
     MishkaListItem
+    MishkaListRow
     MishkaLoadingOverlay
     MishkaMark
     MishkaMarquee
@@ -75,6 +78,8 @@
     MishkaNumberFormatter
     MishkaOtpField
     MishkaOverflowList
+    MishkaPageHeader
+    MishkaParagraph
     MishkaPill
     MishkaPillsInput
     MishkaPopover
@@ -86,10 +91,12 @@
     MishkaRollingNumber
     MishkaScrollArea
     MishkaScroller
+    MishkaSectionLabel
     MishkaSegmentedControl
     MishkaSelect
     MishkaSemiCircleProgress
     MishkaSeparator
+    MishkaSheet
     MishkaSkeleton
     MishkaSlider
     MishkaSplitter

@@ -33,6 +33,10 @@ defmodule MobMishka.Components.MishkaScrollArea do
   | `background` | color token / ARGB int | `nil` | Viewport fill. |
   | `padding` | spacing token / number | `nil` | Padding inside the viewport. |
   | `corner_radius` | radius token / number | `nil` | Rounds the viewport. |
+  | `lazy` | boolean | `false` | Let Mob compose only the rows on screen. |
+  | `on_end_reached` | event tag | — | Sent as `{:tap, tag}` when the last row scrolls into view. Vertical only; see below. |
+  | `fill_width` | boolean | unset | The scroller spans its parent. |
+  | `accessibility_id` | string | unset | Native testTag on the scroller. |
 
   Not ported: the `*_class` attrs, which style a scrollbar the platform owns.
 
@@ -45,6 +49,14 @@ defmodule MobMishka.Components.MishkaScrollArea do
   (`IOS_TODO.md` item 1, now fixed), so `height` bounds the viewport on both
   platforms.
 
+  ## Pagination
+
+  Only Mob's `lazy_list` fires `on_end_reached` (iOS `MobLazyList`, Android
+  `MobLazyList`); a `Scroll` carrying it never sends anything. So a vertical
+  area with `on_end_reached` renders as a `lazy_list` whose rows are the
+  children: pass one child per row, not a single Column. `lazy_list` has no
+  horizontal form, so a horizontal area ignores `on_end_reached`.
+
   ## Scrolling it from a handler
 
   An `id` registers the native scroll view so a screen can move it without a
@@ -55,6 +67,8 @@ defmodule MobMishka.Components.MishkaScrollArea do
   """
 
   import Mob.Sigil
+
+  alias MobMishka.Components.Event
 
   @doc "Composite expander (`<MishkaScrollArea>`). Children are the content."
   @spec expand(map(), [map()], map()) :: map()
@@ -71,18 +85,34 @@ defmodule MobMishka.Components.MishkaScrollArea do
     props = Map.new(props)
 
     axis =
-      if (Map.get(props, :orientation) || :vertical) == :horizontal, do: "horizontal", else: nil
+      if Map.get(props, :orientation) in [:horizontal, "horizontal"],
+        do: "horizontal",
+        else: nil
+
+    end_reached = if axis, do: nil, else: Event.handler(Map.get(props, :on_end_reached))
 
     scroller =
-      ~MOB"""
-      <Scroll>
-        {content}
-      </Scroll>
-      """
-      |> put(:axis, axis)
+      if end_reached do
+        %{type: :lazy_list, props: %{on_end_reached: end_reached}, children: List.wrap(content)}
+      else
+        ~MOB"""
+        <Scroll>
+          {content}
+        </Scroll>
+        """
+        |> put(:axis, axis)
+        |> put(:lazy, Map.get(props, :lazy))
+      end
+      |> put(:fill_width, Map.get(props, :fill_width))
+      |> put(:accessibility_id, Map.get(props, :accessibility_id))
       |> put(:id, Map.get(props, :id))
 
+    # `lazy` and `on_end_reached` describe the scroller itself; `fill_width` and
+    # `accessibility_id` describe the node the caller is handed, which is the
+    # Scroll when nothing was wrapped and the Box around it when something was.
     wrap(scroller, props)
+    |> put(:fill_width, Map.get(props, :fill_width))
+    |> put(:accessibility_id, Map.get(props, :accessibility_id))
   end
 
   # The Scroll itself takes no size or decoration, so a bounded, decorated area

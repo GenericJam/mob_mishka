@@ -642,8 +642,10 @@ defmodule MobMishka.Components.MishkaBarChart do
   end
 
   # A column's bands stack from the baseline up, so the first colour is at the
-  # bottom. Each height is arithmetic on the declared plot height, which is what
-  # keeps it identical on both platforms.
+  # bottom: a Column lays out top-down, so the bands go in last-first. Each
+  # height is arithmetic on the declared plot height, which is what keeps it
+  # identical on both platforms. A list with no band that has a share falls back
+  # to the flat fill, as a horizontal bar does.
   defp column_fill(filled, color, nil, radius) do
     assigns = %{filled: filled, color: color, radius: radius}
 

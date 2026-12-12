@@ -6,6 +6,29 @@ defmodule MobMishka.Components.MishkaScrollAreaTest do
 
   defp content, do: [%{type: :text, props: %{text: "inside"}, children: []}]
 
+  test "lazy, on_end_reached, fill_width and accessibility_id reach the node" do
+    node =
+      SA.scroll_area(
+        %{
+          height: 300,
+          lazy: true,
+          on_end_reached: :more,
+          fill_width: true,
+          accessibility_id: "feed"
+        },
+        [%{type: :text, props: %{text: "row"}, children: []}]
+      )
+
+    # Only a lazy_list fires on_end_reached on either platform; a Scroll
+    # carrying it never sends anything.
+    list = hd(node.children)
+    assert list.type == :lazy_list
+    assert list.props.on_end_reached == {self(), :more}
+    assert text(list) =~ "row"
+    assert node.props.fill_width == true
+    assert node.props.accessibility_id == "feed"
+  end
+
   describe "the scroller" do
     test "is Mob's native Scroll, so the platform owns momentum and the scrollbar" do
       tree = SA.scroll_area(%{}, content())
@@ -71,5 +94,16 @@ defmodule MobMishka.Components.MishkaScrollAreaTest do
     for props <- [%{}, %{height: 200}, %{orientation: :horizontal}, %{id: "x", height: 100}] do
       assert_renderable(SA.scroll_area(props, content()))
     end
+  end
+
+  test "lazy without on_end_reached stays a lazy Scroll" do
+    assert %{type: :scroll, props: %{lazy: true}} = SA.scroll_area(%{lazy: true}, content())
+  end
+
+  test "a horizontal area drops on_end_reached rather than sending it to a Scroll" do
+    tree = SA.scroll_area(%{orientation: :horizontal, on_end_reached: :more}, content())
+
+    assert tree.type == :scroll
+    refute Map.has_key?(tree.props, :on_end_reached)
   end
 end
