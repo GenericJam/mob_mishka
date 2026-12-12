@@ -2,7 +2,7 @@
 
 Mishka Chelekom composites for [Mob](https://github.com/GenericJam/mob) apps, shipped as a proper Hex plugin instead of vendored into every generated app.
 
-Eighty composites — dialogs, tabs, sliders, hue/alpha pickers, semi-circle progress, angle slider, and the rest — that used to live as `.ex` copies inside every `mix mob.new` project now ship from one place, upgrade like any other dep, and stay swappable for users who want to edit their own copy.
+Ninety-one composites — dialogs, tabs, sliders, hue/alpha pickers, semi-circle progress, angle slider, and the rest — that used to live as `.ex` copies inside every `mix mob.new` project now ship from one place, upgrade like any other dep, and stay swappable for users who want to edit their own copy.
 
 ## Why this exists
 
@@ -16,14 +16,14 @@ This plugin replaces all three:
 
 ## Install
 
-Requires mob 0.9.0 or newer (plugin-manifest tag discovery is what lets the sigil compile `<MishkaHueSlider>` and its siblings without an `extra_tags` block).
+Requires mob 0.9.39 or newer. Plugin-manifest tag discovery (0.9.0) is what lets the sigil compile `<MishkaHueSlider>` and its siblings without an `extra_tags` block; the progress fills in `MishkaStatBar`, `MishkaProgress` and horizontal `MishkaBarChart` need iOS weight-by-ratio (0.9.34) and rounded-corner clipping (0.9.39).
 
 Add to your Mob app's `mix.exs`:
 
 ```elixir
 def deps do
   [
-    {:mob,         "~> 0.9.0"},
+    {:mob,         "~> 0.9 and >= 0.9.39"},
     {:mob_mishka,  "~> 0.2"}
   ]
 end
@@ -39,7 +39,7 @@ That is the entire setup. No `Components.register_all/0` call in your `on_start/
 
 ## What's in it
 
-Eighty composites plus three support modules (`Anchored`, `Color`, `Event`). A few of the more useful ones:
+Ninety-one composites plus three support modules (`Anchored`, `Color`, `Event`). A few of the more useful ones:
 
 | Composite | What it is |
 |---|---|

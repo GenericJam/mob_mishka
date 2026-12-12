@@ -26,6 +26,16 @@ defmodule MobMishka.Components.MishkaRating do
   laid over the glyph's half. The tags go through `MobMishka.Components.Event`,
   so a bare atom arrives at the screen as `{:tap, tag}`.
 
+  **Known limit: the targets do not grow with the text.** The pair is a fixed
+  `size`×`size` frame (each half `size / 2` wide), while a string glyph is drawn
+  at `size` times the theme's `text_scale` and, on Android, in sp. At an
+  enlarged system font size or theme text scale the star outgrows its targets:
+  they stay at its top-leading corner, and the outer part of the star takes no
+  tap. Mob has no per-node cap on font scaling and no overlay sized to its
+  sibling, so there is no layout that tracks the glyph yet. If your app allows
+  large text, pass a node glyph you size yourself, or take the tap on the whole
+  row with `on_tap`.
+
   ## Cells hug their glyph
 
   Every cell is a Box with `fill_width: false` and **no width or height**, so

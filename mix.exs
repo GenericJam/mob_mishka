@@ -58,8 +58,12 @@ defmodule MobMishka.MixProject do
       # unless the app adds a config :mob, :extra_tags block — the block
       # this plugin exists to retire.
       # 0.9.15 adds Mob.Plugin.SelfTest (MobMishka.SelfTest); 0.9.32 draws
-      # clip_width, which MishkaRating's half star needs (MOB-536).
-      {:mob, "~> 0.9 and >= 0.9.32"},
+      # clip_width, which MishkaRating's half star needs (MOB-536); 0.9.34
+      # divides iOS `weight` by ratio (MOB-569), without which every fluid
+      # progress fill (MishkaStatBar, horizontal MishkaBarChart) draws at 50%;
+      # 0.9.39 clips children to an iOS corner_radius (MOB-602), which the
+      # rounded multicolour fills need.
+      {:mob, "~> 0.9 and >= 0.9.39"},
       # 0.7.2+ signs v2 envelopes; mob_dev hosts refuse the v1 envelope
       # earlier versions write, so CI's `mix mob.plugin.sign` needs this floor.
       # 0.7.17 knows the selftest: manifest key (MOB-411).
