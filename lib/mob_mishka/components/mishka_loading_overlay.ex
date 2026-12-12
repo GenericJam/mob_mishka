@@ -11,11 +11,14 @@ defmodule MobMishka.Components.MishkaLoadingOverlay do
       flight. That is the part a bare spinner cannot give you, and it is why the
       scrim carries a no-op handler (the same trick the Drawer's panel uses).
 
-  The busy indicator is Mob's native indeterminate `Progress`, which animates on
-  its own — and it is **linear**, because that is the only self-animating
-  indicator the platform offers: `LinearProgressIndicator` on Android,
-  `.progressViewStyle(.linear)` on iOS, with no circular option reachable from a
-  Progress node. A canvas could draw a ring, but nothing would turn it.
+  The busy indicator is a **static, full** linear `Progress` bar
+  (`value: 1.0`), not the platform's animating indeterminate one: an
+  indeterminate bar animates forever, so Compose never reaches `waitForIdle()`
+  and every device test that visits the screen hangs. The bar is chrome behind
+  the label, not a claim about progress, and it reports no fraction — there is
+  no `value` prop. It is linear because Progress is `LinearProgressIndicator`
+  on Android and `.progressViewStyle(.linear)` on iOS, with no circular option
+  reachable from a Progress node.
 
   So the indicator and its label sit on a small **panel**. A lone thin bar
   centred on a large scrim reads as a stray divider rather than a loader; the
@@ -119,7 +122,7 @@ defmodule MobMishka.Components.MishkaLoadingOverlay do
   end
 
   # The indicator and its label sit on a panel, not loose on the scrim. Mob's
-  # only self-animating busy indicator is a LINEAR bar — Progress is
+  # Progress is a LINEAR bar — Progress is
   # `LinearProgressIndicator` on Android and `.progressViewStyle(.linear)` on
   # iOS, with no circular option reachable from a Progress node — and a lone
   # thin bar centred on a large scrim reads as a stray divider rather than a
@@ -134,7 +137,8 @@ defmodule MobMishka.Components.MishkaLoadingOverlay do
   # animates forever, Compose never reaches `waitForIdle()`, and every device
   # test that visits the screen hangs. A busy indicator with nothing to report
   # draws a full bar instead — chrome behind a caption, not a claim about
-  # progress — and a caller that knows a fraction passes it.
+  # progress. There is no `value` prop: a caller with a real fraction wants
+  # `MishkaProgress`, or children that own the body.
   defp body(props, []) do
     label = Map.get(props, :label)
     color = Map.get(props, :color) || :primary

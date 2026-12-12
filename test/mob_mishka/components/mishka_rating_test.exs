@@ -49,13 +49,42 @@ defmodule MobMishka.Components.MishkaRatingTest do
 
       # The cell box holds the glyph and the pair of transparent halves.
       row = Enum.find(first.children, &(&1.type == :row))
-      assert row.props.width == 22
-      assert row.props.height == 22
 
       [left, right] = row.children
       assert left.props.on_tap == {self(), :star_1}
       assert right.props.on_tap == {self(), :star_2}
-      assert left.props.width == 11
+    end
+
+    test "each half is measured from the glyph, not a fixed frame" do
+      # A fixed size×size frame stays put while the glyph grows with the
+      # system font scale and the theme's text_scale. A half sized by the same
+      # glyph at half the text size, two lines tall, scales with it.
+      node = MobMishka.Components.MishkaRating.rating(value: 0, size: 30, tap_tags: [:a, :b])
+      row = node |> cells() |> hd() |> Map.get(:children) |> Enum.find(&(&1.type == :row))
+
+      refute Map.has_key?(row.props, :width)
+      refute Map.has_key?(row.props, :height)
+
+      for half <- row.children do
+        refute Map.has_key?(half.props, :width)
+        refute Map.has_key?(half.props, :height)
+        sizers = find_all(half, :text)
+        assert [_, _] = sizers
+
+        assert Enum.all?(
+                 sizers,
+                 &(&1.props.text == "★" and &1.props.text_size == 15 and
+                     &1.props.text_color == :transparent)
+               )
+      end
+    end
+
+    test "a node glyph keeps the fixed half frame" do
+      icon = %{type: :image, props: %{src: "star"}, children: []}
+      node = MobMishka.Components.MishkaRating.rating(value: 0, icon: icon, tap_tags: [:a, :b])
+      row = node |> cells() |> hd() |> Map.get(:children) |> Enum.find(&(&1.type == :row))
+
+      assert Enum.all?(row.children, &(&1.props.width == 11 and &1.props.height == 22))
     end
 
     test "the nth cell carries the nth pair, flattened across cells" do
