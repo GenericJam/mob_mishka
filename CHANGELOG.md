@@ -6,10 +6,51 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ---
 
-## [Unreleased]
+## [0.2.1] - 2026-12-12
+
+Catches up with mishka_chelekom `34c20fe7` (range `776c535b..34c20fe7`): eleven new composites (91 now) and new props on existing ones. **Breaking:** `MishkaLoadingOverlay`'s default bar no longer animates (below).
+
+### Breaking
+- `MishkaLoadingOverlay`: the default indicator is a full, static bar (`Progress` with `value: 1.0`) instead of the platform's indeterminate one. An indeterminate bar animates forever, so Compose never reaches `waitForIdle()` and every device test that visits the screen hangs (upstream). For a moving indicator, pass your own as children; they replace the indicator and panel.
+
+### Added
+- **Eleven composites** (upstream `776c535b..34c20fe7`), registered in `MobMishka.composites/0` and the plugin manifest (91 composites now):
+  - `MishkaBackPill`: the floating back control, a pill with a chevron and the name of the page back goes to. The chevron is the `glyph` prop (default `"‹"`), so a right-to-left app passes its own.
+  - `MishkaBarChart`: rows of data drawn as bars against one shared scale, horizontally (label gutter, bar, reading) or as columns. Rows tap and long-press with the row's key, `selected` is the caller's state, bars can be split into `colors` / `segments` bands, and `color_scale` colours a bar by where it falls (`scale_mode: :steps` or `:fade`; `scale_color/2` is public).
+  - `MishkaHeatmap`: a grid of equal cells in the caller's colours, `columns` per row, with an optional tick glyph and `on_tap` per cell.
+  - `MishkaIcon`: one glyph from the app's icon font (`font_family`, default `"symbols"`; `fill: true` uses the `_filled` face) at a size and colour. It draws no hit area; a tappable glyph is `MishkaActionIcon`.
+  - `MishkaListRow`: a settings-style row (leading node or glyph, semibold title, muted second line, trailing node or string) with the words and typography as props.
+  - `MishkaNotificationPreview`: draws the notification an app would send (mark, app-and-time line, title, body), `:inline` or `:stacked`. It sends nothing.
+  - `MishkaPageHeader`: a display title with a small line under it and an optional trailing node. The title follows the system font size; there is no cap (upstream's `max_font_scale` is not sent, since no mob renderer reads it).
+  - `MishkaParagraph`: one block of body text with size, colour, weight, leading, tracking, alignment and line cap as props. One style per paragraph: mob's `Text` has no inline spans.
+  - `MishkaSectionLabel`: the line above a group: a short rule, a small tracked label (`uppercase` is opt-in) and an optional trailing control.
+  - `MishkaSheet`: a bottom sheet with a scrim, paper with rounded top corners, a header with a close disc and centred title, a scrolling body (`scroll: false` for a body that scrolls itself) and a `commit` slot.
+  - `MishkaStatBar`: a label, a reading and a bar filled to `value` (a `0.0..1.0` fraction) under them; `leading` for a rank or mark, `label_flex` to keep the reading at the row's end when the label is long.
+- `MishkaProgress`: `segments` (a list of colours, or `{share, colour}` pairs) splits the filled part into bands. `render={:box}` only.
+- `MishkaScrollArea`: `lazy`, `on_end_reached`, `fill_width` and `accessibility_id`; `orientation` also accepts the string `"horizontal"`. A vertical area with `on_end_reached` renders as a `lazy_list`, the only node that fires it (as `{:tap, tag}`), with the children as its rows, so pass one child per row rather than one Column. A horizontal area ignores `on_end_reached`.
+- `MishkaSegmentedControl`: `option/3` takes `leading:` and `trailing:` (a glyph string, drawn in the segment's ink, or nodes) and `on_tap:`, which wins over the control's `on_change`. New props `segment_gap`, `leading_size` / `leading_gap` / `leading_family` and `trailing_size` / `trailing_gap` / `trailing_family`.
+- `MishkaRating`: `tap_tags` (two per cell, left half then right, each sent as `{:tap, tag}`), `on_tap` for the whole row, and `max` as another name for `count`.
+- `MishkaEmptyState`: `description_size`, `description_color`, `description_line_height`, `text_gap` (default `6`), `indicator_gap` (`10`), `actions_gap` (`16`), `actions_spacing` (`8`) and `title_letter_spacing`.
+- `MishkaCard`: `on_long_press`. `MishkaChip`: `font_family`, sent as `font`.
 
 ### Changed
-- Docs: iOS notes updated for the renderer fixes in mob 0.9.34 (mob 0.9.33 and earlier still behave as before). `MishkaSeparator`: the vertical rule and the labelled variant's lines draw with the defaults (MOB-568, closing IOS_TODO 11 and 12), so `length` and `render={:box}` are only needed as workarounds on an older mob; `render={:box}` stays documented for Android's hairline. `Anchored`, `MishkaTooltip`, `MishkaPopover`, `MishkaPreviewCard` and `MishkaMenu.dropdown/4`: iOS panels sit against their trigger instead of the top-left corner (MOB-563). `MishkaCode`: iOS draws `"monospace"` as SF Mono (MOB-566). The arrow decision record notes that an iOS Column hugs (MOB-564). Weight notes (`MishkaPill`, `MishkaMeter`, `MishkaProgress`, `MishkaSegmentedControl`, `MishkaSeparator`, `MishkaSkeleton`, `MishkaSplitter`, `MishkaToolbar`): iOS divides by weight ratio from mob 0.9.34 (MOB-569); the even split is documented for mob 0.9.32 to 0.9.33. The `mob` floor is unchanged.
+- `MishkaSegmentedControl`: the outer Column (heading and track) fills the width only with `fill_width`; it used to fill always. Without it the control hugs its track, so the parent's alignment places it.
+- Docs: `MishkaTextInput` notes that on Android a `return_key` puts an action key back on a multiline field, and that key submits.
+- Docs: iOS notes updated for the renderer fixes in mob 0.9.34 (mob 0.9.33 and earlier still behave as before). `MishkaSeparator`: the vertical rule and the labelled variant's lines draw with the defaults (MOB-568, closing IOS_TODO 11 and 12), so `length` and `render={:box}` are only needed as workarounds on an older mob; `render={:box}` stays documented for Android's hairline. `Anchored`, `MishkaTooltip`, `MishkaPopover`, `MishkaPreviewCard` and `MishkaMenu.dropdown/4`: iOS panels sit against their trigger instead of the top-left corner (MOB-563). `MishkaCode`: iOS draws `"monospace"` as SF Mono (MOB-566). The arrow decision record notes that an iOS Column hugs (MOB-564). Weight notes (`MishkaPill`, `MishkaMeter`, `MishkaProgress`, `MishkaSegmentedControl`, `MishkaSeparator`, `MishkaSkeleton`, `MishkaSplitter`, `MishkaToolbar`): iOS divides by weight ratio from mob 0.9.34 (MOB-569); the even split is documented for mob 0.9.32 to 0.9.33.
+- **Requires mob 0.9.39** (was 0.9.32). `MishkaStatBar`, horizontal `MishkaBarChart` bars and a fill-width `MishkaProgress` with `segments` draw their fill with weights: on iOS, mob before 0.9.34 split it evenly, so any partial fill read half full (MOB-569), and before 0.9.39 multicolour bands lost the bar's rounded ends (MOB-602).
+- `MishkaLoadingOverlay`'s docs describe the static bar it draws; it takes no `value`.
+- `MishkaRating`: a known limit is documented. Half-star tap targets are a fixed `size`×`size` frame, so at an enlarged system font size or theme text scale the drawn star outgrows them and its outer part takes no tap. Pass a glyph node you size yourself, or use `on_tap` for the whole row, if your app allows large text.
+
+### Fixed
+- Found reviewing the two upstream syncs (upstream code, so none of it shipped broken in a mob_mishka release):
+  - Text in `MishkaBarChart`, `MishkaStatBar` and `MishkaNotificationPreview` carries `font`, which mob's Text reads, instead of `font_family`; an unset face leaves no key. `MishkaSegmentedControl`'s `leading_family` / `trailing_family` likewise reach the glyph as `font`.
+  - `MishkaNotificationPreview`: a missing icon, line or text and a zero gap emit no node rather than a `<Spacer size={0}>`, which iOS treats as flexible; the icon gap goes with the icon; `body_line_height` and `app_letter_spacing` are applied.
+  - `MishkaProgress` and `MishkaBarChart` drop bands whose share is zero or less, which Compose rejects as a weight; a column with no usable band keeps its flat fill. `MishkaBarChart` columns put the first band on the baseline, as documented, and band heights add up to exactly the filled height. `MishkaBarChart.scale_color/2` exists, as its docs show.
+  - `MishkaScrollArea`: `on_end_reached` renders as a `lazy_list`; a `Scroll` carrying it never fires.
+  - `MishkaBackPill`: `gap` (default `6`) is applied between the chevron and the label.
+  - `MishkaEmptyState`: a state with no actions adds no actions gap, so a title-only state has no 16-point space under it.
+  - `MishkaSheet`: the built close disc is `variant: :filled`, so `close_background` paints.
+  - `MishkaHeatmap`: default cell ids (`<id>-<n>`) are unique across the whole grid; with `columns` set every row repeated `<id>-0…`, so lookups and tests by id hit the wrong cell.
 
 ## [0.2.0] - 2026-11-27
 
