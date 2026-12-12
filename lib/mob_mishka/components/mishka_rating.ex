@@ -23,9 +23,18 @@ defmodule MobMishka.Components.MishkaRating do
   A star is two targets on the web: the left half sets a half and the right
   half sets a whole. `tap_tags` is that row — two tags per cell, left then
   right, flattened across `count` cells — and each half is a transparent box
-  laid over the glyph's half, sized from the glyph itself so it stays on the
-  star at any font scale. The tags go through `MobMishka.Components.Event`,
+  laid over the glyph's half. The tags go through `MobMishka.Components.Event`,
   so a bare atom arrives at the screen as `{:tap, tag}`.
+
+  **Known limit: the targets do not grow with the text.** The pair is a fixed
+  `size`×`size` frame (each half `size / 2` wide), while a string glyph is drawn
+  at `size` times the theme's `text_scale` and, on Android, in sp. At an
+  enlarged system font size or theme text scale the star outgrows its targets:
+  they stay at its top-leading corner, and the outer part of the star takes no
+  tap. Mob has no per-node cap on font scaling and no overlay sized to its
+  sibling, so there is no layout that tracks the glyph yet. If your app allows
+  large text, pass a node glyph you size yourself, or take the tap on the whole
+  row with `on_tap`.
 
   ## Cells hug their glyph
 
@@ -107,44 +116,31 @@ defmodule MobMishka.Components.MishkaRating do
   end
 
   # Two transparent halves over one glyph: the left tag sets a half, the right
-  # sets a whole. The pair has to cover the star as drawn, and a string glyph
-  # is drawn at `size` in sp times the theme's `text_scale`, so a fixed
-  # size×size frame drifts off it as soon as either scale is not 1. Mob has no
-  # per-node font-scale cap, so the targets are measured the way the glyph is:
-  # each half is sized by the same glyph in transparent ink at half the text
-  # size, twice over in a Column. Glyph advance and line height are linear in
-  # the text size, so that box is half the star wide and one star tall at any
-  # font or theme scale. A node glyph is the caller's own geometry, and keeps
-  # the fixed frame.
-  defp tappable(node, nil, _index, _props, _size), do: node
+  # sets a whole. The row is exactly one glyph wide and tall, so it cannot
+  # steal a neighbour's press.
+  defp tappable(node, nil, _index, _size), do: node
 
-  defp tappable(node, tags, index, props, size) do
-    halves = [
-      half_target(props, size) |> put(:on_tap, Event.handler(Enum.at(tags, index * 2 - 2))),
-      half_target(props, size) |> put(:on_tap, Event.handler(Enum.at(tags, index * 2 - 1)))
-    ]
+  defp tappable(node, tags, index, size) do
+    left = Event.handler(Enum.at(tags, index * 2 - 2))
+    right = Event.handler(Enum.at(tags, index * 2 - 1))
 
     %{
       type: :box,
-      props: %{fill_width: false, align: "center"},
-      children: [node, %{type: :row, props: %{fill_width: false}, children: halves}]
-    }
-  end
-
-  defp half_target(props, size) do
-    case Map.get(props, :icon) || "★" do
-      icon when is_binary(icon) ->
-        sizer = ~MOB(<Text text={icon} text_size={size / 2} text_color={:transparent} />)
-
+      props: %{fill_width: false},
+      children: [
+        node,
         %{
-          type: :box,
-          props: %{fill_width: false},
-          children: [%{type: :column, props: %{}, children: [sizer, sizer]}]
+          type: :row,
+          props: %{width: size, height: size},
+          children: [
+            %{type: :box, props: %{width: size / 2, height: size}, children: []}
+            |> put(:on_tap, left),
+            %{type: :box, props: %{width: size / 2, height: size}, children: []}
+            |> put(:on_tap, right)
+          ]
         }
-
-      _node ->
-        %{type: :box, props: %{width: size / 2, height: size}, children: []}
-    end
+      ]
+    }
   end
 
   defp cells(props) do
@@ -165,7 +161,7 @@ defmodule MobMishka.Components.MishkaRating do
         &(&1
           |> cell(full, half?)
           |> star(props, size, color, empty_color)
-          |> tappable(tags, &1, props, size))
+          |> tappable(tags, &1, size))
       )
       |> Enum.intersperse(gap_node(gap))
     else
