@@ -116,6 +116,7 @@ defmodule MobMishka.Components.MishkaBackPill do
         height={@height}
         background={@background}
         corner_radius={@radius}
+        gap={@gap}
         shadow={@shadow}
         padding_left={@padding_left}
         padding_right={@padding_right}

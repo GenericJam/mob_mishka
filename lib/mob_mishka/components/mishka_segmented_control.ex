@@ -475,7 +475,7 @@ defmodule MobMishka.Components.MishkaSegmentedControl do
       text_color={ink}
     />
     """
-    |> merge_props(aliased(props, %{glyph_family_key(side) => :font_family}))
+    |> merge_props(aliased(props, %{glyph_family_key(side) => :font}))
   end
 
   defp glyph_node(nodes, _side, _props, _ink), do: nodes

@@ -340,6 +340,8 @@ defmodule MobMishka.Components.MishkaEmptyState do
     end
   end
 
+  defp actions_row([], _props), do: ~MOB(<Column />)
+
   # Owning the slot means owning the layout, and the layout needs owning.
   #
   # A Row hands the first child every pixel it asks for, and a control that has
