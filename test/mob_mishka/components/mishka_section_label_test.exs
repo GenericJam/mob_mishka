@@ -97,10 +97,10 @@ defmodule MobMishka.Components.MishkaSectionLabelTest do
     test "tail draws the space under the row, and none by default" do
       plain = MishkaSectionLabel.section_label(%{label: "A"})
       [row] = plain.children
-      assert length(plain.children) == 1
+      assert [_] = plain.children
 
       tailed = MishkaSectionLabel.section_label(%{label: "A", tail: 12})
-      assert length(tailed.children) == 2
+      assert [_, _] = tailed.children
       assert Enum.any?(find_all(tailed, :spacer), &(&1.props[:size] == 12))
       assert row.type == :row
     end

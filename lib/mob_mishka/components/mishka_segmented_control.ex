@@ -379,11 +379,8 @@ defmodule MobMishka.Components.MishkaSegmentedControl do
     # the screen — present in the tree, correct in every unit test, invisible on
     # the device. It is also what makes the "content-sized" claim above true.
     # `segment_weight` is the deliberate way out of it, and stays off by default
-<<<<<<< ours
     # because iOS (mob 0.9.32) honours weight only as fill-the-rest, with each
     # segment's content pinned to the leading edge of its share.
-=======
-    # because Mob's iOS mapping has no layout weight to honour.
     label =
       ~MOB"""
       <Text
@@ -394,7 +391,6 @@ defmodule MobMishka.Components.MishkaSegmentedControl do
       """
       |> merge_props(Map.merge(overrides(props, @text_overrides), weight(props, selected?)))
 
->>>>>>> theirs
     node = ~MOB"""
     <Box
       fill_width={false}

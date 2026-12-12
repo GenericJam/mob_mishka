@@ -82,7 +82,7 @@ defmodule MobMishka.Components.MishkaRatingTest do
     end
 
     test "max is the same prop as count" do
-      assert length(cells(MobMishka.Components.MishkaRating.rating(value: 0, max: 3))) == 3
+      assert [_, _, _] = cells(MobMishka.Components.MishkaRating.rating(value: 0, max: 3))
     end
   end
 

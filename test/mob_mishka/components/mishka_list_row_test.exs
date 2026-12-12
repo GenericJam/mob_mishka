@@ -58,7 +58,7 @@ defmodule MobMishka.Components.MishkaListRowTest do
       assert Enum.all?(find_all(node, :spacer), &(&1.props[:size] != 0))
 
       weighted = Enum.filter(node.children, &(Map.get(&1.props, :weight) == 1.0))
-      assert length(weighted) == 1, "only the text column may hold the free space"
+      assert match?([_], weighted), "only the text column may hold the free space"
     end
 
     test "children replace the title and the sub" do

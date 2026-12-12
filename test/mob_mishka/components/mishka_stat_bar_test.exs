@@ -99,8 +99,6 @@ defmodule MobMishka.Components.MishkaStatBarTest do
                &(Map.has_key?(&1.props, :font) or Map.has_key?(&1.props, :font_family))
              )
     end
-<<<<<<< ours
-=======
 
     test "a zero or negative gap leaves no flexible Spacer behind" do
       for gap <- [0, 0.0, -4] do
@@ -125,7 +123,6 @@ defmodule MobMishka.Components.MishkaStatBarTest do
                "gap #{inspect(gap)} sent a flexible Spacer"
       end
     end
->>>>>>> theirs
   end
 
   describe "the notification preview" do

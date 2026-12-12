@@ -49,11 +49,7 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
   | `body_color` | color token / ARGB int | `:muted` | Its ink. |
   | `line_gap` | number | `3` | Space between the three lines (`9` between the app row and the title under `:stacked`). |
   | `body_gap` | number | `5` | Under `:stacked` only: space between the title and the body. |
-<<<<<<< ours
-  | `icon_gap` | number | `10` | Space between the mark and the text; none when there is no `icon`. |
-=======
   | `icon_gap` | number | `10` (`9` under `:stacked`) | Space between the mark and the text; none when there is no `icon`. |
->>>>>>> theirs
   | `body_max_lines` | integer | `3` | How many lines the body may take. |
   | `id` | string | unset | TestTag on the card. |
 
@@ -212,10 +208,7 @@ defmodule MobMishka.Components.MishkaNotificationPreview do
 
   defp icon_node(nodes, _props), do: nodes
 
-<<<<<<< ours
-=======
   # mob's Text reads `font`, never `font_family`.
->>>>>>> theirs
   defp line_node(nil, _props), do: []
 
   defp line_node(line, props) do

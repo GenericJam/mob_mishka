@@ -656,21 +656,15 @@ defmodule MobMishka.Components.MishkaBarChart do
 
   defp column_fill(filled, color, bands, radius) do
     case normalise_bands(bands) do
-<<<<<<< ours
       # No band with a share: the flat fill, as a horizontal bar falls back to.
-=======
->>>>>>> theirs
       [] -> column_fill(filled, color, nil, radius)
       bands -> banded_fill(filled, bands, radius)
     end
   end
 
   defp banded_fill(filled, bands, radius) do
-<<<<<<< ours
     # A Column lays out top-down, so the bands go in last-first to put the
     # first colour on the baseline.
-=======
->>>>>>> theirs
     cells =
       filled
       |> band_heights(bands)
