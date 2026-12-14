@@ -57,6 +57,14 @@ defmodule MobMishka.Components.MishkaScrollArea do
   children: pass one child per row, not a single Column. `lazy_list` has no
   horizontal form, so a horizontal area ignores `on_end_reached`.
 
+  ## Pagination
+
+  Only Mob's `lazy_list` fires `on_end_reached` (iOS `MobLazyList`, Android
+  `MobLazyList`); a `Scroll` carrying it never sends anything. So a vertical
+  area with `on_end_reached` renders as a `lazy_list` whose rows are the
+  children: pass one child per row, not a single Column. `lazy_list` has no
+  horizontal form, so a horizontal area ignores `on_end_reached`.
+
   ## Scrolling it from a handler
 
   An `id` registers the native scroll view so a screen can move it without a
