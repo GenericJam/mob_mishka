@@ -56,6 +56,9 @@ defmodule MobMishka.Components.MishkaHeatmap do
   | `tick_color` | color token / ARGB int | `:on_primary` | A string `tick_icon`'s ink. |
   | `id` | string | unset | Native testTag on the grid; cells are `<id>-<index>` unless they carry their own. |
 
+  The index counts the whole grid, not one row, because the native frame
+  registries key nodes by id.
+
   Children are ignored; the grid is data.
 
   **Documentation:** https://mishka.tools/chelekom/docs/mob/heatmap
