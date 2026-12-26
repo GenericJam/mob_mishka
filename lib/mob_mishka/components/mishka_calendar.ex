@@ -429,21 +429,13 @@ defmodule MobMishka.Components.MishkaCalendar do
       title: prop(row, :title, ""),
       meta: meta_node(Map.get(row, :meta), props),
       trailing: trailing_node(Map.get(row, :duration), props),
-<<<<<<< ours
-      rail: Map.get(row, :colour) || Map.get(props, :row_rail) || :primary,
-      rule: if(rule?, do: Map.get(props, :rule_color) || :border, else: nil),
-      # 52, not upstream's 44: this is a real width now (it was `min_width`,
-      # which no renderer read), and 44 cut "11:30 PM" at 11sp to "11:30 P…".
-      time_width: Map.get(props, :time_width) || 52,
-      time_size: Map.get(props, :time_size) || 11,
-      time_color: Map.get(props, :time_color) || :muted,
-=======
       rail: prop(row, :colour, prop(props, :row_rail, :primary)),
       rule: if(rule?, do: prop(props, :rule_color, :border), else: nil),
-      time_width: prop(props, :time_width, 44),
+      # 52, not upstream's 44: this is a real width now (it was `min_width`,
+      # which no renderer read), and 44 cut "11:30 PM" at 11sp to "11:30 P…".
+      time_width: prop(props, :time_width, 52),
       time_size: prop(props, :time_size, 11),
       time_color: prop(props, :time_color, :muted),
->>>>>>> theirs
       time_family: Map.get(row, :font_family) || Map.get(props, :time_font_family),
       title_size: prop(props, :title_size, 13),
       title_color: prop(props, :title_color, :on_surface),

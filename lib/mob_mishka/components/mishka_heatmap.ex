@@ -83,13 +83,9 @@ defmodule MobMishka.Components.MishkaHeatmap do
   @spec heatmap(map() | keyword()) :: map()
   def heatmap(props \\ %{}) do
     props = Map.new(props)
-<<<<<<< ours
     # Indexed before rows are cut, so a default id is the cell's place in the
     # whole grid: per-row indices would repeat `<id>-0` on every row, and the
     # native frame registries key by id.
-=======
-
->>>>>>> theirs
     cells =
       props
       |> Map.get(:cells)
